@@ -43,5 +43,62 @@
 5. 静态和全局变量。禁止使用class类型的静态或者全局变量（包含stl容器）：会导致难以发现的bug和不确定的构造和析构函数调用顺序。constexpr除外。
    ps：全局类变量会在进入main函数之前被构造好，在退出main函数后才被析构。如果多个文件都定义了全局类，则这些类的析构函数的调用顺序是不
    确定的。
-6. 
+
+* 类
+1. 不要在构造函数中调用虚函数，不要在无法报出错误时进行可能失败的初始化。
+2. 不要定义隐式类型转换。对于转换运算符和单参数构造函数，请使用explicit关键字。（类型转换方法：目的类型名的类型转换符、源类型作为唯一
+    参数的构造函数）。explicit关键字可以用于构造函数或者类型转换符，保证只有使用者想显示转换的时候才发生转换（例如cast），避免出错。
+    ```
+    class Foo{
+      explicit Foo(int x,double y);
+      ...
+    }
+    void Func(Foo f);
+    Func({42,3.14});  //Error , cant transfer {42,3.14} to Foo
+    ```
+3. 可拷贝类型和可移动类型：如果你的类型需要，就让他们支持拷贝、移动，否则就禁用这些
+    ```
+    class Foo{
+     public:
+         Foo(Foo&& other) : field_(other.field){}  //差，只定义了移动构造函数，而没有定义对应的赋值运算符
+     private:
+         Field filed_;
+     }
+    ```
+    如果类不需要copy、move，请显示的通过在public域中使用 = delete 或者其他手段禁用。
+    ```
+    MyClass(const MyClass&) = delete;
+    MyClass& operator=(const MyClass&) = delete;
+    ```
+    为避免拷贝构造函数, 赋值操作的滥用和编译器自动生成, 可将其声明为 private 且无需实现;
+
+4. 仅当只有数据成员时使用struct，其他一概使用class
+5. 使用组合常常比使用继承更合理，如果使用继承，定义为public继承
+6. 多重继承、重载 ？？
+7. 如无必要，不要重载运算符
+8. 声明顺序：public -> protected -> private
+
+* 函数
+1. 参数顺序：输入参数 -> 输出参数
+2. 编写简短的函数，如果超过40行，可以考虑拆分
+3. 所有按引用传递的参数必须加上const
+4. 函数重载要清晰。如果要支持不同数量的统一类型参数，可优先考虑使用std::vector以便可以用列表初始化指定参数
+5. 只允许在非虚函数中使用缺省参数，而且必须保证缺省参数的值始终一致。
+6. 函数返回类型后置语法：只有在常规写法（返回类型前置）不便时使用返回类型后置语法
+   ```
+   int foo(int x)
+   auto foo(int x) -> int;
+   template <class T,class U> auto add(T t,U u) -> decltype(t +u);
+   ```
+
+* googl奇技
+1. 动态分配出的对象最好有单一且固定的所有主，并通过智能指针传递所有权。（std::unique_ptr,std::shared_ptr）.右值语意&完美转发
+
+* c++特性
+1. 只在定义移动构造函数与移动赋值操作时使用右值引用，不要使用std::forward
+   左值：真正存在内存中，而不是寄存器中，可以取地址操作&  其余为右值
+2. 不允许使用变长数组和alloca(),改用更安全的适配器allocator =》 std::unique_ptr<T[]>,std::vector
+3. 运行时类型识别RTTI：RTTI允许程序员在运行时识别c++类对象的类型。 by typeid or dynamic_cast
+
+
 
