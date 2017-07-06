@@ -100,8 +100,8 @@
 2. 不允许使用变长数组和alloca(),改用更安全的适配器allocator =》 std::unique_ptr<T[]>,std::vector
 3. 运行时类型识别RTTI：RTTI允许程序员在运行时识别c++类对象的类型。 by typeid or dynamic_cast
    typeid:
-   ```
-   #include <iostream>
+```
+#include <iostream>
 #include <typeinfo>
 using namespace std;
 
