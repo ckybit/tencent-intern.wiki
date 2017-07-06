@@ -99,6 +99,59 @@
    左值：真正存在内存中，而不是寄存器中，可以取地址操作&  其余为右值
 2. 不允许使用变长数组和alloca(),改用更安全的适配器allocator =》 std::unique_ptr<T[]>,std::vector
 3. 运行时类型识别RTTI：RTTI允许程序员在运行时识别c++类对象的类型。 by typeid or dynamic_cast
+   typeid:
+   ```
+   #include <iostream>
+#include <typeinfo>
+using namespace std;
 
+class A
+{
+public:
+     virtual void Print() { cout<<"This is class A."<<endl; }
+};
+
+class B : public A
+{
+public:
+     void Print() { cout<<"This is class B."<<endl; }
+};
+
+class C : public A
+{
+public:
+     void Print() { cout<<"This is class C."<<endl; }
+};
+
+void Handle(A *a)
+{
+     if (typeid(*a) == typeid(A))
+     {
+          cout<<"I am a A truly."<<endl;
+     }
+     else if (typeid(*a) == typeid(B))
+     {
+          cout<<"I am a B truly."<<endl;
+     }
+     else if (typeid(*a) == typeid(C))
+     {
+          cout<<"I am a C truly."<<endl;
+     }
+     else
+     {
+          cout<<"I am alone."<<endl;
+     }
+}
+
+int main()
+{
+     A *pA = new B();
+     Handle(pA);
+     delete pA;
+     pA = new C();
+     Handle(pA);
+     return 0;
+}
+```
 
 
