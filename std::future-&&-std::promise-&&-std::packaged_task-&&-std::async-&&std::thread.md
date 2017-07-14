@@ -13,3 +13,5 @@ std::async is a higher-level convenience utility that gives you an asynchronous 
 std::promise is a bit lower-level, for when you want to pass an asynchronous result to the future, but the code that makes the result ready cannot be wrapped up in a single function suitable for passing to std::async. For example, you might have an array of several promises and associated futures and have a single thread which does several calculations and sets a result on each promise. async would only allow you to return a single result, to return several you would need to call async several times, which might waste resources.
 
 ```
+回调函数？
+异步转同步：消息队列 协程 yeild/await
