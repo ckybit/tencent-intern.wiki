@@ -32,3 +32,15 @@
   程序标识操作：允许应用程序访问(或处理) RPC 接口集的标识符，这样的服务器提供的接口集可以被用来交流和使用。
   对象和函数的标识操作： 允许将远程函数或远程对象的引用传递给其他进程。并不是所有的 RPC 系统都支持。
 
+* RPC channel
+  Abstract interface for an RPC channel. An RpcChannel represents a communication line to a Service which can be used to 
+  call that Service's methods. The Service may be running on another machine. Normally, you should not call an RpcChannel 
+  directly, but instead construct a stub Service wrapping it. Example:
+```
+   RpcChannel channel = rpcImpl.newChannel("remotehost.example.com:1234");
+   RpcController controller = rpcImpl.newController();
+   MyService service = MyService.newStub(channel);
+   service.myMethod(controller, request, callback);
+```
+
+  
