@@ -67,3 +67,35 @@ entries[domain]=dns_details;
 };
 ```
 std::recursive_mutex
+
+
+
+* condition_variables 
+```
+producer
+std::lock_guard<std::mutex> lk(mut);
+data_queue.push(data);
+data_cond.notify_one();
+
+consumer
+std::unique_lock<std::mutex> lk(mut);
+data_cond.wait(lk,[]{return !data_queue.empty();});
+data_chunk data=data_queue.front();
+data_queue.pop();
+lk.unlock();
+```
+
+* future 
+std::future && std::shared_future
+```
+#include <future>
+#include <iostream>
+int find_the_answer_to_ltuae();
+void do_other_stuff();
+int main()
+{
+    std::future<int> the_answer = std::async(find_the_answer_to_ltuae);
+    do_other_stuff();
+    std::cout << "The answer is " << the_answer.get() << std::endl;
+}
+```
